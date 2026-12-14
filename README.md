@@ -1,35 +1,61 @@
-<img src="assets/icon.jpg" width="96" alt="ZemTest icon">
+<img align="right" src="assets/ZemTest.png" width="80" alt="ZemTest logo">
 
 # ZemTest
 
-A homebrew controller tester for Lichii. Choose one of eight controller silhouettes, watch button presses and stick movement, and measure resting stick offset.
+A homebrew controller tester for Lichii with an experimental Switch 2 OpenGL ES build. Watch button presses, measure stick drift, and time how long you hold each button.
 
-![Ink splash revealing the picker](docs/startup.gif)
+**[Download v0.6.0 · Initial debug release](https://github.com/yeenden/zemtest-nx2/releases/tag/v0.6.0)** · [Watch the standalone intro with sound](docs/ZemTest-Standalone.mp4)
 
-![Controller tester with simulated input](docs/tester.png)
+![Switch 2 Pro Controller test showing L and ZR pressed, stick positions, button history and hold time](docs/tester.png)
 
-**Proof of concept · 0.6.0** — Both previews come from the desktop simulator. The builds and embedded HBMenu metadata have been checked locally. Emulator performance, HBMenu display and hardware rumble still need testing.
+| Controller picker | Light theme |
+| --- | --- |
+| ![Picker with Switch 2 Joy-Con selected](docs/picker.png) | ![8BitDo Ultimate 2 with both triggers pressed](docs/tester-light.png) |
 
-## Getting started
+These previews use simulated input. Desktop tests and static package checks passed. Lichii playback, physical controllers, vibration and on-device behavior still need verification.
 
-Open ZemTest-Lichii.nro in Lichii. The launcher currently opens one built-in tool. It does not scan storage or start other NROs.
+## Choose a build
 
-Startup goes directly to the controller picker. From home, A opens the picker. Up and Down cycle through eight manual skins. A locks the selection for testing. Hold L + R + B together to unlock. Press B to return home and + to exit from home.
+| Download | Intended use |
+| --- | --- |
+| [ZemTest-Lichii.nro](https://github.com/yeenden/zemtest-nx2/releases/download/v0.6.0/ZemTest-Lichii.nro) | Start here for Lichii. Uses a linear framebuffer. |
+| [ZemTest-GL.nro](https://github.com/yeenden/zemtest-nx2/releases/download/v0.6.0/ZemTest-GL.nro) | Experimental Switch 2 renderer using libounce and OpenGL ES 3. |
+| [SHA256SUMS.txt](https://github.com/yeenden/zemtest-nx2/releases/download/v0.6.0/SHA256SUMS.txt) | SHA-256 digests for both binaries. |
 
-The default player pad supplies standard buttons, stick clicks and X/Y values in percent of full scale. Positive Y points up. The highlighted rings reflect current input. A skin changes the drawing only. The four 8BitDo skins are stylized approximations of Ultimate Bluetooth, Ultimate 2 Bluetooth, Pro 2 and Pro 3. System keys, rear buttons, and motion are outside this prototype.
+To verify both downloads, put the two NROs and checksum file in one folder and run `sha256sum -c SHA256SUMS.txt` there.
 
-Rear paddle labels show placement from the player’s perspective. GL and GR appear beside the Switch 2 Pro grips. The 8BitDo artwork uses P2 on the left and P1 on the right. The side-highlight builds use `PADDLES_VIA_SL_SR=1 ./build.sh` or `PADDLES_VIA_SL_SR=1 ./build.sh gl`. This assumes a profile that sends SL for the left paddle and SR for the right. Any SL/SR events on these skins will light the corresponding paddle. This is a display mapping only. History and timing still track the standard sixteen inputs. Without the build flag, the detached paddles are visual references. A paddle mapped to A reports A.
+## Test a controller
 
-## Diagnostics
+Open the Lichii build in the emulator and select a layout with **Up** or **Down**. Press **A** to start. The layout locks during testing so the D-pad can register input. Use **X** on the picker or home screen to switch themes.
 
-Press X on the home screen or picker to switch themes for this session. The 3.4-second ink animation plays once at startup. A standard button skips it. The skip input is consumed.
+| In the tester | Action |
+| --- | --- |
+| **−** | Start a drift check. Release both sticks and leave them untouched for the measurement. |
+| **ZL / ZR** | Decrease or increase the test threshold in 1% steps. The range is 0–40% and the default is 10%. |
+| **+** | Request a 400 ms vibration pulse. A successful request does not confirm physical vibration. |
+| **L + R + B** | Return to the picker. This clears the current history. |
 
-* Press Minus and release both sticks. After 750 ms the app measures mean radial distance from center for two seconds. A reading above the chosen deadzone is marked Drift. Intentional movement also registers, so repeat with the controller resting. This is the input delivered by the emulator, which may already apply filtering.
-* ZL and ZR adjust the orange deadzone from 0 to 40% in one-point steps. The default is 10%. This affects only the visual test threshold.
-* Plus requests a 400 ms vibration pulse. Pulse sent means the API accepted the request. Emulator support, user settings and hardware determine physical feedback.
-* The six latest standard button presses appear newest first. Hold time tracks the newest held button in that list and retains the latest press duration after release. Timing uses frame samples. Leaving the tester clears history.
+The drift check waits 750 ms, then measures the average distance from center for two seconds. Movement above the threshold is flagged as drift. Emulator input filtering can affect the readings. The threshold only changes how ZemTest interprets the signal.
 
-## Build
+The history shows the six most recent standard button presses, newest first. The timer follows the newest held button in that list and keeps the last duration visible after release. Timing is sampled once per frame.
+
+From the picker, press **B** to return home. Press **+** on the home screen to exit.
+
+## Controller layouts
+
+Choose from Pro Controller, Switch Joy-Con, Switch 2 Joy-Con, Switch 2 Pro Controller, 8BitDo Ultimate Bluetooth, Ultimate 2 Bluetooth, Pro 2 and Pro 3. These illustrations are selectable manually. They do not detect or reconfigure the connected controller.
+
+The release builds display SL and SR inputs as left and right rear paddles on supported layouts. A paddle mapped to A registers as A. The standard input interface cannot identify the physical source of a remapped press. History and timing cover the 16 standard inputs.
+
+## Ink intro
+
+![Turquoise and coral ink revealing the controller picker](docs/startup.gif)
+
+[Startup with sound](docs/startup.mp4) · [Original stereo cue](assets/ink.wav)
+
+## Development
+
+### Build
 
 Run from this folder in a devkitPro shell with Switch libnx and zlib installed. Set DEVKITPRO to the SDK root. Run `bash build.sh` for the linear framebuffer version for Lichii. Run `bash build.sh gl` with the Switch 2 libounce SDK and EGL/GLES libraries for the experimental OpenGL ES 3 build. Both use the same UI. The GL version uploads a texture per frame.
 
@@ -37,10 +63,8 @@ The generated art.bin and source/art.h are included. Regenerate both together wi
 
 For a desktop smoke test with GCC and zlib run `mkdir -p build && gcc -O2 -Itests source/main.c -lz -lm -o build/test && build/test`. This writes simulated 1280 × 720 RGBA frames to build/. Frames 72 and 121 show dark and light tests. Assertions check drift, thresholds, simulated pulse timing, history and held and released durations. Physical vibration and Lichii runtime remain unverified.
 
-## Startup preview
-[Standalone Discord showcase with sound](docs/ZemTest-Standalone.mp4) · 1080p, 60 fps, 4.4 seconds. Ends on the ZemTest logo.
+### Startup preview
 
-[Watch with sound](docs/startup.mp4) · [Stereo cue](assets/ink.wav)
 
 Run `python3 sound.py` to regenerate the original 3.4-second wave and splash cue. Both builds embed the stereo PCM payload and request playback once at startup. Skipping the splash stops playback. Audio output in Lichii and on hardware remains unverified.
 
@@ -52,7 +76,7 @@ gcc -O3 -Itests tests/render.c -lz -lm -o build/render
 build/render | ffmpeg -f rawvideo -pix_fmt rgba -s 1280x720 -r 30 -i - -i assets/ink.wav -af apad -shortest -c:a aac -c:v libx264 -pix_fmt yuv420p -crf 16 build/ZemTest-Ink.mp4
 ```
 
-## Memory-only application runtime
+### Memory-only application runtime
 
 The two 0.6.0 builds use source/runtime.c to start the SDK services required for the app without initializing the filesystem service, mounting SD storage or changing the working directory. UI artwork, shaders and PCM audio ship inside the NRO. Input, history and settings stay in RAM and reset on exit.
 
