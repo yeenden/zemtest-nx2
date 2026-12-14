@@ -1,6 +1,14 @@
 *.elf
-*.nro
+*.[nN][rR][oO]
 *.nacp
 *.raw
-/build/
 __pycache__/
+build/
+/art.bin
+/source/art.h
+/assets/ZemTest.png
+/assets/icon.jpg
+/assets/ink.wav
+/SHA256SUMS.txt
+*.o
+*.a

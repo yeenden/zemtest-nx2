@@ -29,7 +29,9 @@
 > [!NOTE]
 > This first public debug build is a proof of concept. The screenshots use simulated input. Desktop tests and static package checks passed. Lichii playback, rumble and physical hardware behavior remain unverified.
 
-## Choose a build
+## Build from source or download a release
+
+The `main` branch contains source, tests and documentation. The build script generates the artwork and audio locally. Precompiled NROs and checksums are available separately on the [v0.6.0 release page](https://github.com/yeenden/zemtest-nx2/releases/tag/v0.6.0).
 
 | Download | Intended use |
 | --- | --- |
@@ -62,14 +64,12 @@ Choose from Pro Controller, Switch Joy-Con, Switch 2 Joy-Con, Switch 2 Pro Contr
 
 The release builds display SL and SR inputs as left and right rear paddles on supported layouts. A paddle mapped to A registers as A. The standard input interface cannot identify the physical source of a remapped press. History and timing cover the 16 standard inputs.
 
-## Ink intro
+## Standalone intro
 
 <p align="center">
-  <a href="https://github.com/yeenden/zemtest-nx2/raw/refs/heads/main/docs/ZemTest-Standalone.mp4"><img src="docs/startup.gif" width="640" alt="Turquoise and coral ink revealing the controller picker"></a><br>
-  <a href="docs/ZemTest-Standalone.mp4">Standalone logo animation · 1080p, 60 fps, 4.4 seconds</a>
+  <a href="https://github.com/yeenden/zemtest-nx2/raw/refs/heads/main/docs/ZemTest-Standalone.mp4"><img src="docs/ZemTest-Standalone.gif" width="640" alt="Turquoise and coral ink clearing to reveal the ZemTest logo"></a><br>
+  <a href="docs/ZemTest-Standalone.mp4">Watch with sound · 1080p, 60 fps, 4.4 seconds</a>
 </p>
-
-[Startup with sound](docs/startup.mp4) · [Original stereo cue](assets/ink.wav)
 
 ## Share a test result
 
@@ -88,17 +88,29 @@ The showcase layout takes inspiration from [Lichii](https://github.com/zortos293
 
 ### Build
 
-Run from this folder in a devkitPro shell with Switch libnx and zlib installed. Set DEVKITPRO to the SDK root. Run `bash build.sh` for the linear framebuffer version for Lichii. Run `bash build.sh gl` with the Switch 2 libounce SDK and EGL/GLES libraries for the experimental OpenGL ES 3 build. Both use the same UI. The GL version uploads a texture per frame.
+Install Python 3, Pillow and the DejaVu Sans regular and bold fonts. In a devkitPro shell, set `DEVKITPRO` to your SDK root. The Lichii target needs Switch libnx and zlib. The OpenGL target needs the Switch 2 libounce SDK, zlib and EGL/GLES libraries.
 
-The generated art.bin and source/art.h are included. Regenerate both together with `python3 art.py` using Pillow and DejaVu Sans. The file icon.py defines the shared Z outline. Run `python3 icon.py` to regenerate the 256 × 256 HBMenu JPEG and transparent header logo. Both builds embed the title ZemTest and version 0.6.0. Set ZEMTEST_AUTHOR before building to change the default author ZemTest. Run `python3 tests/metadata.py` after both builds to verify the NROs.
+Run the command for your target from the project root.
+
+```sh
+# Lichii framebuffer
+PADDLES_VIA_SL_SR=1 bash build.sh
+
+# Experimental OpenGL ES 3
+PADDLES_VIA_SL_SR=1 bash build.sh gl
+```
+
+Each command generates its own local inputs from `icon.py`, `sound.py`, `art.py` and `controller.py`. Omit `PADDLES_VIA_SL_SR=1` to leave the rear paddles as visual references. Set `ZEMTEST_AUTHOR` to customize the HBMenu author.
+
+For desktop tests or the preview renderer, generate the assets once with `bash build.sh assets`. This step needs Python, Pillow and the fonts, and can run without devkitPro.
 
 For a desktop smoke test with GCC and zlib run `mkdir -p build && gcc -O2 -Itests source/main.c -lz -lm -o build/test && build/test`. This writes simulated 1280 × 720 RGBA frames to build/. Frames 72 and 121 show dark and light tests. Assertions check drift, thresholds, simulated pulse timing, history and held and released durations. Physical vibration and Lichii runtime remain unverified.
 
-### Startup preview
+### In-app startup preview
 
-Run `python3 sound.py` to regenerate the original 3.4-second wave and splash cue. Both builds embed the stereo PCM payload and request playback once at startup. Skipping the splash stops playback. Audio output in Lichii and on hardware remains unverified.
+After generating the assets, run `python3 sound.py` to regenerate the original 3.4-second wave and splash cue. Both builds embed the stereo PCM payload and request playback once at startup. Skipping the splash stops playback. Audio output in Lichii and on hardware remains unverified.
 
-The ink is drawn procedurally in source/ink.h. Both builds use the same clock and the same picker artwork for the final reveal. To render the 30 fps desktop preview with GCC, zlib and FFmpeg, run from this directory
+The app reveals the controller picker, while the standalone showcase above ends on the logo. The ink is drawn procedurally in `source/ink.h`. Both builds use the same clock and the same picker artwork for the final reveal. To render the 30 fps desktop preview with GCC, zlib and FFmpeg, run from this directory
 
 ```sh
 mkdir -p build

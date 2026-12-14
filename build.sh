@@ -1,5 +1,14 @@
 #!/bin/bash
 set -e
+cd "$(dirname "$0")"
+
+# Recreate release inputs locally. No generated files are needed in Git.
+mkdir -p assets
+python3 icon.py
+python3 sound.py
+python3 art.py
+if [ "$1" = assets ]; then exit 0; fi
+
 : "${DEVKITPRO:=/opt/devkitpro}"
 export DEVKITPRO PATH="$DEVKITPRO/devkitA64/bin:$DEVKITPRO/tools/bin:$PATH"
 nacptool --create "ZemTest" "${ZEMTEST_AUTHOR:-ZemTest}" "0.6.0" ZemTest.nacp
