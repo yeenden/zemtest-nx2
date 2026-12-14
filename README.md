@@ -17,7 +17,7 @@ Open ZemTest-Lichii.nro in Lichii. The launcher currently opens one built-in too
 Startup goes directly to the controller picker. From home, A opens the picker. Up and Down cycle through eight manual skins. A locks the selection for testing. Hold L + R + B together to unlock. Press B to return home and + to exit from home.
 
 The default player pad supplies standard buttons, stick clicks and X/Y values in percent of full scale. Positive Y points up. The highlighted rings reflect current input. A skin changes the drawing only. The four 8BitDo skins are stylized approximations of Ultimate Bluetooth, Ultimate 2 Bluetooth, Pro 2 and Pro 3. System keys, rear buttons, and motion are outside this prototype.
- 
+
 Rear paddle labels show placement from the player’s perspective. GL and GR appear beside the Switch 2 Pro grips. The 8BitDo artwork uses P2 on the left and P1 on the right. The side-highlight builds use `PADDLES_VIA_SL_SR=1 ./build.sh` or `PADDLES_VIA_SL_SR=1 ./build.sh gl`. This assumes a profile that sends SL for the left paddle and SR for the right. Any SL/SR events on these skins will light the corresponding paddle. This is a display mapping only. History and timing still track the standard sixteen inputs. Without the build flag, the detached paddles are visual references. A paddle mapped to A reports A.
 
 ## Diagnostics
@@ -38,11 +38,31 @@ The generated art.bin and source/art.h are included. Regenerate both together wi
 For a desktop smoke test with GCC and zlib run `mkdir -p build && gcc -O2 -Itests source/main.c -lz -lm -o build/test && build/test`. This writes simulated 1280 × 720 RGBA frames to build/. Frames 72 and 121 show dark and light tests. Assertions check drift, thresholds, simulated pulse timing, history and held and released durations. Physical vibration and Lichii runtime remain unverified.
 
 ## Startup preview
+[Standalone Discord showcase with sound](docs/ZemTest-Standalone.mp4) · 1080p, 60 fps, 4.4 seconds. Ends on the ZemTest logo.
+
+[Watch with sound](docs/startup.mp4) · [Stereo cue](assets/ink.wav)
+
+Run `python3 sound.py` to regenerate the original 3.4-second wave and splash cue. Both builds embed the stereo PCM payload and request playback once at startup. Skipping the splash stops playback. Audio output in Lichii and on hardware remains unverified.
 
 The ink is drawn procedurally in source/ink.h. Both builds use the same clock and the same picker artwork for the final reveal. To render the 30 fps desktop preview with GCC, zlib and FFmpeg, run from this directory
 
 ```sh
 mkdir -p build
 gcc -O3 -Itests tests/render.c -lz -lm -o build/render
-build/render | ffmpeg -f rawvideo -pix_fmt rgba -s 1280x720 -r 30 -i - -c:v libx264 -pix_fmt yuv420p -crf 16 build/ZemTest-Ink.mp4
+build/render | ffmpeg -f rawvideo -pix_fmt rgba -s 1280x720 -r 30 -i - -i assets/ink.wav -af apad -shortest -c:a aac -c:v libx264 -pix_fmt yuv420p -crf 16 build/ZemTest-Ink.mp4
 ```
+
+## Memory-only application runtime
+
+The two 0.6.0 builds use source/runtime.c to start the SDK services required for the app without initializing the filesystem service, mounting SD storage or changing the working directory. UI artwork, shaders and PCM audio ship inside the NRO. Input, history and settings stay in RAM and reset on exit.
+
+The GL build sets MESA_SHADER_CACHE_DISABLE=true, MESA_LOG=null, MESA_DEBUG=silent and EGL_LOG_LEVEL=fatal before window creation. It refuses optional graphics file opens and cache-directory operations. Both builds reject the linked C library's output writes. The SDK still performs window and GPU cleanup. The desktop simulator and build tools continue to use local files.
+
+Build both targets with PADDLES_VIA_SL_SR=1 to match the supplied builds. With devkitA64 and elf2nro on PATH run the following from the project root.
+
+```sh
+python3 tests/metadata.py
+python3 tests/memory.py
+```
+
+The second check inspects ELF symbols and startup calls, verifies embedded assets and compares newly packaged NROs with the builds under test. This is a static check tied to the current SDK. Graphics archives may still contain unused cache routines, path strings and low-level fault diagnostics. This application policy cannot control system, emulator, driver or loader behavior. It is not an OS sandbox or a guarantee of hardware safety.

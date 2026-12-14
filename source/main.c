@@ -13,18 +13,12 @@ typedef struct {
     EGLContext context;
     EGLSurface surface;
 } Window;
-static void fail(const char *what)
-{
-    printf("%s failed: EGL error 0x%x\n", what, eglGetError());
-    exit(1);
-}
-
 static void create_window(Window *w)
 {
     w->display = eglGetDisplay(EGL_DEFAULT_DISPLAY);
 
     if (!eglInitialize(w->display, NULL, NULL))
-        fail("eglInitialize");
+        exit(1);
 
     eglBindAPI(EGL_OPENGL_ES_API);
 
@@ -41,13 +35,13 @@ static void create_window(Window *w)
 
     if (!eglChooseConfig(w->display, config_attributes,
                          &config, 1, &count) || count == 0)
-        fail("eglChooseConfig");
+        exit(1);
 
     w->surface = eglCreateWindowSurface(
         w->display, config, nwindowGetDefault(), NULL);
 
     if (w->surface == EGL_NO_SURFACE)
-        fail("eglCreateWindowSurface");
+        exit(1);
 
     const EGLint context_attributes[] = {
         EGL_CONTEXT_MAJOR_VERSION, 3,
@@ -58,11 +52,11 @@ static void create_window(Window *w)
         w->display, config, EGL_NO_CONTEXT, context_attributes);
 
     if (w->context == EGL_NO_CONTEXT)
-        fail("eglCreateContext");
+        exit(1);
 
     if (!eglMakeCurrent(w->display, w->surface,
                         w->surface, w->context))
-        fail("eglMakeCurrent");
+        exit(1);
 }
 
 static GLuint compile_shader(GLenum type, const char *source)
@@ -75,12 +69,7 @@ static GLuint compile_shader(GLenum type, const char *source)
     GLint success;
     glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
 
-    if (!success) {
-        char log[1024];
-        glGetShaderInfoLog(shader, sizeof(log), NULL, log);
-        printf("Shader error: %s\n", log);
-        exit(1);
-    }
+    if (!success) exit(1);
 
     return shader;
 }
@@ -205,21 +194,25 @@ static int unpack(int n,void *dst,uLong size){
  return uncompress(dst,&size,art_data+assets[n][0],assets[n][1])!=Z_OK;
 }
 #include "ink.h"
+#include "splash_audio.h"
 int main(void){
  if(setup())return 1;
  padConfigureInput(1,HidNpadStyleSet_NpadStandard);
  PadState pad;padInitializeDefault(&pad);
  int home=0,skin=0,test=0,last=-1;
  const u64 back=HidNpadButton_L|HidNpadButton_R|HidNpadButton_B;
- u64 boot=armGetSystemTick();
+
  int splash=1;
- if(unpack(34,logo,sizeof logo))return 2;
+ if(unpack(34,logo,sizeof logo)||unpack(0,background,sizeof background))return 2;
+ last=0;
+ cue_start();
+ u64 boot=armGetSystemTick();
  while(appletMainLoop()){
   now=armTicksToNs(armGetSystemTick()-boot)/1000000;
   padUpdate(&pad);u64 down=padGetButtonsDown(&pad);
   if(now>=INTRO_MS)splash=0;
   if(splash && (down&65535)){splash=0;down=0;}
-  if(splash)down=0;
+  if(splash)down=0;else cue_stop();
   if(!test && (down&4))light=!light;
   mint=light?0xff767900u:0xffd7f261u;
   if(home){
@@ -255,6 +248,7 @@ int main(void){
   framebufferEnd(&fb);
 #endif
  }
+ cue_stop();
  if(rumbling)vibrate(&pad,0);
 #ifdef GL_BUILD
  eglMakeCurrent(window.display,EGL_NO_SURFACE,EGL_NO_SURFACE,EGL_NO_CONTEXT);
@@ -267,6 +261,7 @@ int main(void){
 #ifdef SIM
 #include <assert.h>
 static void check_frame(void){
+ assert(cuePlaying==(step<21));
  if(step==21)assert(!memcmp(screen,background,sizeof screen));
  if(step==57){
   assert(state.done==1 && state.samples>=20);

@@ -1,0 +1,2 @@
+63d216e48762672d90b01c6bab0f1f2291b432f3abd5b36dab12fc644367bd8f  ZemTest-GL.nro
+6cbe0991ff95a0b4f8e01a574b4dbc005e8eae74a0e0234199759e4bbbc35549  ZemTest-Lichii.nro
