@@ -1,18 +1,33 @@
-<img align="right" src="assets/ZemTest.png" width="80" alt="ZemTest logo">
+<p align="center">
+  <img src="docs/zemtest.svg" width="880" alt="ZemTest — Homebrew controller tester">
+</p>
 
-# ZemTest
+<p align="center">
+  <a href="https://github.com/yeenden/zemtest-nx2/releases/tag/v0.6.0"><img height="24" src="https://img.shields.io/badge/v0.6.0-debug%20release-ff4361?labelColor=263044" alt="v0.6.0 debug release"></a>
+  <a href="https://github.com/yeenden/zemtest-nx2/releases"><img height="24" src="https://img.shields.io/github/downloads/yeenden/zemtest-nx2/total?color=00b4ac&amp;labelColor=263044" alt="Total release downloads"></a>
+  <a href="#credits"><img src="docs/astra-ai.svg" height="24" alt="AI assistance by Astra AI"></a>
+</p>
 
-A homebrew controller tester for Lichii with an experimental Switch 2 OpenGL ES build. Watch button presses, measure stick drift, and time how long you hold each button.
+<p align="center">
+  <strong>Check stick drift, see button presses and measure hold times in Lichii.</strong><br>
+  <a href="https://github.com/yeenden/zemtest-nx2/releases/tag/v0.6.0">Download v0.6.0</a> ·
+  <a href="https://github.com/yeenden/zemtest-nx2/raw/refs/heads/main/docs/ZemTest-Standalone.mp4">Standalone intro with sound</a> ·
+  <a href="#test-a-controller">Controls</a> ·
+  <a href="#development">Build from source</a>
+</p>
 
-**[Download v0.6.0 · Initial debug release](https://github.com/yeenden/zemtest-nx2/releases/tag/v0.6.0)** · [Watch the standalone intro with sound](docs/ZemTest-Standalone.mp4)
+## Showcase
 
-![Switch 2 Pro Controller test showing L and ZR pressed, stick positions, button history and hold time](docs/tester.png)
+![Switch 2 Pro Controller with L and ZR held, the last six inputs and live stick readings](docs/tester.png)
 
-| Controller picker | Light theme |
-| --- | --- |
-| ![Picker with Switch 2 Joy-Con selected](docs/picker.png) | ![8BitDo Ultimate 2 with both triggers pressed](docs/tester-light.png) |
+**Reading the test screen** — The turquoise circles show which buttons are down. In this example, the right stick is 38% right and 12% down. The timer shows ZR held for 330 ms.
 
-These previews use simulated input. Desktop tests and static package checks passed. Lichii playback, physical controllers, vibration and on-device behavior still need verification.
+| Choose a layout | Check both triggers |
+| :---: | :---: |
+| [![Switch 2 Joy-Con in the dark controller picker](docs/picker.png)](docs/picker.png) | [![8BitDo Ultimate 2 with ZL and ZR pressed in the light theme](docs/tester-light.png)](docs/tester-light.png) |
+
+> [!NOTE]
+> This first public debug build is a proof of concept. The screenshots use simulated input. Desktop tests and static package checks passed. Lichii playback, rumble and physical hardware behavior remain unverified.
 
 ## Choose a build
 
@@ -49,11 +64,27 @@ The release builds display SL and SR inputs as left and right rear paddles on su
 
 ## Ink intro
 
-![Turquoise and coral ink revealing the controller picker](docs/startup.gif)
+<p align="center">
+  <a href="https://github.com/yeenden/zemtest-nx2/raw/refs/heads/main/docs/ZemTest-Standalone.mp4"><img src="docs/startup.gif" width="640" alt="Turquoise and coral ink revealing the controller picker"></a><br>
+  <a href="docs/ZemTest-Standalone.mp4">Standalone logo animation · 1080p, 60 fps, 4.4 seconds</a>
+</p>
 
 [Startup with sound](docs/startup.mp4) · [Original stereo cue](assets/ink.wav)
 
+## Share a test result
+
+[Open an issue](https://github.com/yeenden/zemtest-nx2/issues) with your controller model, connection type, Lichii version and NRO filename. For drift reports, include the dead zone and both stick readings at rest. For rumble, mention whether you felt a pulse.
+
+## Credits
+
+ZemTest is a homebrew project by [yeenden](https://github.com/yeenden). **Astra AI** assisted with coding, controller artwork, the ink animation, sound design, testing and documentation.
+
+The showcase layout takes inspiration from [Lichii](https://github.com/zortos293/Lichii). ZemTest is an independent project. See the [libnx](LICENSE-libnx.txt) and [DejaVu](LICENSE-DejaVu.txt) notices.
+
 ## Development
+
+<details>
+<summary>Build instructions, simulator tests and runtime storage checks</summary>
 
 ### Build
 
@@ -64,7 +95,6 @@ The generated art.bin and source/art.h are included. Regenerate both together wi
 For a desktop smoke test with GCC and zlib run `mkdir -p build && gcc -O2 -Itests source/main.c -lz -lm -o build/test && build/test`. This writes simulated 1280 × 720 RGBA frames to build/. Frames 72 and 121 show dark and light tests. Assertions check drift, thresholds, simulated pulse timing, history and held and released durations. Physical vibration and Lichii runtime remain unverified.
 
 ### Startup preview
-
 
 Run `python3 sound.py` to regenerate the original 3.4-second wave and splash cue. Both builds embed the stereo PCM payload and request playback once at startup. Skipping the splash stops playback. Audio output in Lichii and on hardware remains unverified.
 
@@ -90,3 +120,5 @@ python3 tests/memory.py
 ```
 
 The second check inspects ELF symbols and startup calls, verifies embedded assets and compares newly packaged NROs with the builds under test. This is a static check tied to the current SDK. Graphics archives may still contain unused cache routines, path strings and low-level fault diagnostics. This application policy cannot control system, emulator, driver or loader behavior. It is not an OS sandbox or a guarantee of hardware safety.
+
+</details>

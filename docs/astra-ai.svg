@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="163" height="24" role="img" aria-label="AI assistance by Astra AI">
+  <title>AI assistance by Astra AI</title>
+  <rect width="163" height="24" rx="5" fill="#263044"/>
+  <path fill="#43e1cd" d="M94 0H158Q163 0 163 5V19Q163 24 158 24H94Z"/>
+  <g font-family="DejaVu Sans, sans-serif" text-anchor="middle" font-size="12">
+    <text x="47" y="16" fill="white">AI assistance</text>
+    <text x="128" y="16" fill="#0d1020" font-weight="bold">Astra AI</text>
+  </g>
+</svg>

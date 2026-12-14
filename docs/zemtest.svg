@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="254" viewBox="0 0 1080 254" role="img" aria-labelledby="title">
+  <title id="title">ZemTest — Homebrew controller tester</title>
+  <defs>
+    <clipPath id="card"><rect width="1080" height="254" rx="26"/></clipPath>
+    <clipPath id="mark"><path d="M201 89H428L417 143 271 286H391L378 347H151L162 292 308 149H188Z"/></clipPath>
+  </defs>
+  <g clip-path="url(#card)">
+    <rect width="1080" height="254" fill="#0d1020"/>
+    <path fill="#00d6cb" d="M0 22C71 82 24 171 137 197S234 213 277 254H0Z"/>
+    <path fill="#ff4361" d="M1080 225C1018 145 1060 85 958 61S842 42 803 0H1080Z"/>
+    <circle cx="111" cy="156" r="10" fill="#00d6cb"/><circle cx="138" cy="165" r="4" fill="#00d6cb"/>
+    <circle cx="977" cy="100" r="11" fill="#ff4361"/><circle cx="954" cy="86" r="4" fill="#ff4361"/>
+    <g transform="translate(102 0) scale(.575)">
+      <g clip-path="url(#mark)">
+        <rect width="440" height="360" fill="#00d6cb"/>
+        <path d="M120 225Q202 185 288 218T460 224V360H120Z" fill="#ff4361"/>
+      </g>
+      <path d="M201 89H428L417 143 271 286H391L378 347H151L162 292 308 149H188Z" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
+    </g>
+    <g font-family="DejaVu Sans, sans-serif">
+      <text x="382" y="148" font-size="105" font-weight="bold" letter-spacing="-5" fill="#ffffff">ZemTest</text>
+      <text x="390" y="196" font-size="21" font-weight="bold" letter-spacing="2.5" fill="#bfcadd">HOMEBREW CONTROLLER TESTER</text>
+    </g>
+  </g>
+</svg>
